@@ -1,0 +1,76 @@
+name: Daily pipeline
+
+on:
+  schedule:
+    - cron: "0 6 * * *"      # every day at 06:00 UTC (09:00 in Turkey)
+  workflow_dispatch:          # allow manual runs from the Actions tab
+
+permissions:
+  contents: write             # needed to upload the database to a release
+
+concurrency:
+  group: daily-pipeline       # never run two pipelines on the same database at once
+  cancel-in-progress: false
+
+env:
+  DB_RELEASE_TAG: data        # the release that stores movies.db between runs
+  DB_PATH: data/movies.db
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}   # lets the gh CLI talk to this repository
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache the HuggingFace model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-model-${{ hashFiles('src/enrich.py') }}
+
+      - name: Download the database from the previous run
+        run: |
+          mkdir -p data
+          if ! gh release view "$DB_RELEASE_TAG" > /dev/null 2>&1; then
+            echo "No '$DB_RELEASE_TAG' release yet: creating it and starting with an empty database."
+            gh release create "$DB_RELEASE_TAG" --title "Pipeline data" --latest=false \
+              --notes "SQLite database produced by the daily pipeline. Updated automatically."
+          elif gh release view "$DB_RELEASE_TAG" --json assets --jq '.assets[].name' | grep -qx movies.db; then
+            # The asset exists, so any download error must fail the job instead of
+            # silently starting from an empty database and overwriting the real one.
+            gh release download "$DB_RELEASE_TAG" --pattern movies.db --dir data
+            echo "Downloaded $(du -h "$DB_PATH" | cut -f1) database."
+          else
+            echo "Release exists but has no movies.db yet: starting with an empty database."
+          fi
+
+      - name: Run the pipeline
+        env:
+          TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
+        run: python src/pipeline.py
+
+      - name: Upload the updated database
+        # Only reached when the pipeline succeeded, so a failed run never overwrites good data.
+        run: gh release upload "$DB_RELEASE_TAG" "$DB_PATH" --clobber
+
+      - name: Keep the log of this run
+        if: always()                  # also, and especially, when the run failed
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-log-${{ github.run_id }}
+          path: data/logs/
+          retention-days: 30
