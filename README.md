@@ -14,6 +14,20 @@ A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans 
 6. **Scheduling** – run automatically every day with GitHub Actions
 7. **Reporting** – SQL queries and a short summary report
 
+## Data model
+
+```
+movies (movie_id PK) ──< movie_genres >── genres (genre_id PK)
+   │
+   └──< movie_snapshots (snapshot_date, movie_id) PK
+```
+
+- **movies** – stable attributes: title, overview, release date, language
+- **genres** / **movie_genres** – many-to-many relation between movies and genres
+- **movie_snapshots** – one row per movie per day: popularity rank, popularity, votes. Keeps history for trend analysis.
+
+Full definition: [`sql/schema.sql`](sql/schema.sql)
+
 ## Tech stack
 
 Python · requests · pandas · SQLite · HuggingFace transformers · GitHub Actions
@@ -44,6 +58,8 @@ This fetches 5 pages (100) of popular movies and the genre list, and writes them
 
 ```
 src/        pipeline code
+sql/        database schema
+scripts/    one-off helper scripts (e.g. data exploration)
 docs/       development log and technical notes
 data/raw/   raw API responses (git-ignored, created at runtime)
 ```
