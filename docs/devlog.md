@@ -215,3 +215,40 @@ Horror is clearly the most "fearful" genre, as expected. Only 3 of 100 overviews
 
 ### Problems and solutions
 - **My first failure test proved less than it seemed.** I compared the snapshot row count before and after a blocked run: 100 and 100. But that run fell on the same UTC day as the previous successful run, and a successful load would also have left 100 rows because of the UPSERT. The real evidence came from the log: the blocked run has no `load` or `enrich` lines after the quality check. Lesson: check that a test could actually fail before trusting that it passed.
+
+---
+
+## Step 7 – Scheduling with GitHub Actions (2026-12-21)
+
+### What I did
+- Added `.github/workflows/pipeline.yml`: runs the pipeline every day at 06:00 UTC, and on demand.
+- Added `.github/workflows/tests.yml`: runs the test suite on every push and pull request. The first run passed on Linux, which shows the code is not tied to Windows.
+- Stored the TMDB token as the repository secret `TMDB_API_TOKEN`. The code reads it from the environment, exactly as it reads `.env` locally, so no code changed.
+
+### Decisions
+- **Where the database lives between runs.** Every Actions run starts on a fresh, empty machine, so the SQLite file has to be stored somewhere. Options considered:
+  | Option | Why not / why |
+  |---|---|
+  | Commit `movies.db` to the repo | Git keeps a full copy of a binary on every change. A daily commit would grow the repo by hundreds of MB per year. |
+  | Workflow artifacts | Expire after at most 90 days, and finding the previous run's artifact needs extra scripting. |
+  | Actions cache | Evicted after 7 days without use, with no guarantee. Not acceptable as the only copy of the data. |
+  | **Release asset (chosen)** | `movies.db` is attached to a fixed `data` release and replaced after each successful run. No repo growth, no expiry, and a public download link. Only the latest file is kept, but the history lives inside it (`movie_snapshots`). |
+- **The cache is still used, for things that can be rebuilt:** pip downloads and the 330 MB HuggingFace model. Losing them only costs time.
+- **Never overwrite good data with an empty database.** If the download step treated every failure as "no database yet", a network error would start an empty database, the run would succeed, and the upload would replace the full history. The workflow therefore checks whether `movies.db` exists in the release first. If it exists, any download error fails the job. An empty start happens only when there is genuinely no database.
+- **Upload only after success:** a failed run leaves the previous database untouched. Combined with the transactional load and the quality gate, a bad day cannot damage stored data.
+- **Logs uploaded with `if: always()`:** the log matters most when the run failed. Kept for 30 days.
+- **`concurrency` group:** a manual run and a scheduled run can never write the same database at the same time.
+- **`timeout-minutes: 30`:** a hanging job is killed instead of consuming runner minutes for hours. The same idea as the HTTP timeout, at the job level.
+- **Least privilege:** the workflow token gets only `contents: write`, which uploading a release asset needs.
+- **06:00 UTC:** TMDB's popularity scores are recalculated daily, and an early run means the data is fresh at the start of the working day in Turkey.
+
+### Known limitations
+- GitHub may start scheduled runs some minutes late when its runners are busy. Exact timing does not matter for daily snapshots.
+- GitHub disables scheduled workflows in public repositories after 60 days without activity. The report step (next) will commit a small text report regularly, which also keeps the schedule alive.
+
+### Problems and solutions
+- **The first scheduled run failed with `401 Unauthorized`.** The same code worked locally, and the "token is not set" check did not fire, so the secret existed but held a value TMDB rejected, most likely a copy-paste mistake (variable name included, the short v3 API key instead of the Read Access Token, or stray whitespace). Secrets cannot be read back, so the code had to explain the problem itself:
+  - the token is stripped of surrounding whitespace and newlines;
+  - a warning is logged if it does not start with `eyJ` (every JWT does). Only the length is logged, never the value;
+  - a 401 response raises an error that says exactly what to check, instead of a generic HTTP error.
+  The safety design worked as intended during the failure: the upload step was skipped, the log was still kept as an artifact, and no data was touched.

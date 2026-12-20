@@ -25,9 +25,14 @@ logger = logging.getLogger(__name__)
 def get_api_token() -> str:
     """Read the TMDB token from the environment (.env locally, secrets in CI)."""
     load_dotenv()
-    token = os.environ.get("TMDB_API_TOKEN")
+    token = (os.environ.get("TMDB_API_TOKEN") or "").strip()   # tolerate stray whitespace/newlines
     if not token or token == "paste_your_token_here":
         sys.exit("TMDB_API_TOKEN is not set. Copy .env.example to .env and add your token.")
+    if not token.startswith("eyJ"):
+        # The Read Access Token is a JWT, and every JWT starts with "eyJ". This reveals
+        # nothing about the secret but catches the most common copy-paste mistakes.
+        logger.warning("TMDB_API_TOKEN does not look like an API Read Access Token "
+                       "(expected a long value starting with 'eyJ'; got %d characters)", len(token))
     return token
 
 
@@ -53,6 +58,10 @@ def get_json(session: requests.Session, endpoint: str, params: dict | None = Non
     """GET an endpoint and return the parsed JSON, raising on HTTP errors."""
     response = session.get(f"{BASE_URL}{endpoint}", params=params,
                            timeout=REQUEST_TIMEOUT_SECONDS)
+    if response.status_code == 401:
+        raise PermissionError(
+            "TMDB rejected the token (401 Unauthorized). Check that TMDB_API_TOKEN holds only "
+            "the 'API Read Access Token' value: no variable name, quotes or spaces.")
     response.raise_for_status()
     return response.json()
 

@@ -1,8 +1,11 @@
 # TMDB Movie Pipeline
 
+[![Daily pipeline](https://github.com/iskoto/tmdb-movie-pipeline/actions/workflows/pipeline.yml/badge.svg)](https://github.com/iskoto/tmdb-movie-pipeline/actions/workflows/pipeline.yml)
+[![Tests](https://github.com/iskoto/tmdb-movie-pipeline/actions/workflows/tests.yml/badge.svg)](https://github.com/iskoto/tmdb-movie-pipeline/actions/workflows/tests.yml)
+
 A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans and stores it in SQLite, and enriches movie overviews with a pre-trained NLP model.
 
-> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON), **Transform** (cleaning rules), **data quality gate**, **Load** (idempotent UPSERT into SQLite) and **NLP enrichment** (emotion classification), runnable as one pipeline, with unit tests.
+> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON), **Transform** (cleaning rules), **data quality gate**, **Load** (idempotent UPSERT into SQLite), **NLP enrichment** (emotion classification) and **daily scheduling** on GitHub Actions, with unit tests and CI.
 
 ## Planned architecture
 
@@ -13,6 +16,19 @@ A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans 
 5. **Data quality checks** – detect missing fields, duplicates and unexpected values, with logging
 6. **Scheduling** – run automatically every day with GitHub Actions
 7. **Reporting** – SQL queries and a short summary report
+
+## Scheduling (GitHub Actions)
+
+[`pipeline.yml`](.github/workflows/pipeline.yml) runs the pipeline **every day at 06:00 UTC** (and on demand):
+
+1. Download `movies.db` from the [`data` release](https://github.com/iskoto/tmdb-movie-pipeline/releases/tag/data)
+2. Run `python src/pipeline.py` with `TMDB_API_TOKEN` from repository secrets
+3. Upload the updated `movies.db` back to the release (only if the run succeeded)
+4. Keep the run's log as an artifact for 30 days
+
+The latest database can be downloaded from the `data` release and opened with any SQLite client.
+
+[`tests.yml`](.github/workflows/tests.yml) runs the test suite on every push and pull request.
 
 ## Data model
 
