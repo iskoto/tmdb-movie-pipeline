@@ -1,0 +1,13 @@
+# Virtual environment
+.venv/
+
+# Secrets (API keys, tokens)
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local database and data files
+*.db
+data/
