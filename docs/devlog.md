@@ -51,3 +51,32 @@ A running record of what was built, why each decision was made, and what went wr
 ### Observations for later steps
 - A run currently takes about one second, so 5 pages stays well within TMDB's rate limits.
 - Each daily run creates new raw files. A retention policy (or relying on CI's temporary disk) will be needed.
+
+---
+
+## Step 3a – Data exploration and schema design (2026-12-21)
+
+### What I did
+- Added pandas and wrote `scripts/explore_raw.py` to profile the latest raw extract.
+- Designed the SQLite schema in `sql/schema.sql` and tested its constraints against an in-memory database.
+
+### Findings from the exploration (100 movies)
+| Finding | Consequence |
+|---|---|
+| No `null` values, but `release_date` is `""` for 1 movie | Missing data comes as empty strings; `isna()` alone misses it. Convert `""` to NULL. |
+| 2 movies have `vote_count = 0` and `vote_average = 0.0` | 0.0 here means "not rated", not "rated zero". Store NULL so averages are not dragged down. |
+| Release dates range up to 2027 | Upcoming movies are popular too. Not an error, but worth a data quality warning. |
+| 1 movie has no genres; all genre ids exist in the genre list | Handle empty genre lists without failing. |
+| `adult`, `video`, `softcore` are `False` for every movie | No information. Dropped. |
+| Overviews are 58–523 characters | Within typical NLP model input limits (~512 tokens). |
+| No duplicate ids within one run, but the same movies return every day | Drove the main schema decision below. |
+
+### Decisions
+- **Snapshot design instead of "current state only":** stable attributes (title, overview, release date) live in `movies`; daily-changing values (popularity, rank, votes) go into `movie_snapshots` with one row per movie per day. Overwriting would lose history; snapshots enable trend queries such as "which movie climbed fastest this week".
+- **Composite primary key `(snapshot_date, movie_id)`:** running the pipeline twice on the same day cannot create duplicate rows. This makes the load step idempotent.
+- **Many-to-many `movie_genres` table** instead of storing `genre_ids` as a list in one column (first normal form).
+- **Constraints in the database (`CHECK`, `FOREIGN KEY`, `NOT NULL`)** as a last line of defence: even if the Python cleaning has a bug, invalid data cannot get in. Verified: `vote_average = 11`, an unknown `movie_id` and a same-day duplicate were all rejected.
+- **`PRAGMA foreign_keys = ON`:** SQLite does not enforce foreign keys by default. This must be set on every connection.
+- **Dates as ISO-8601 `TEXT`:** SQLite has no native date type; ISO strings sort correctly and work with SQLite's date functions.
+- **`popularity_rank`** is derived from the order of the API response, so the extract must preserve that order.
+- **Indexes** on `movie_genres(genre_id)` and `movie_snapshots(movie_id)` for the "by genre" and "history of one movie" queries. The primary keys already cover the other directions.
