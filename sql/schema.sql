@@ -38,5 +38,18 @@ CREATE TABLE IF NOT EXISTS movie_snapshots (
     PRIMARY KEY (snapshot_date, movie_id)
 );
 
+-- NLP enrichment: dominant emotion of each movie overview.
+-- overview_hash + model_name tell us whether a stored result is still valid,
+-- so each overview is scored only once per model.
+CREATE TABLE IF NOT EXISTS movie_emotions (
+    movie_id      INTEGER PRIMARY KEY REFERENCES movies (movie_id),
+    emotion       TEXT    NOT NULL CHECK (emotion IN
+                      ('anger', 'disgust', 'fear', 'joy', 'neutral', 'sadness', 'surprise')),
+    score         REAL    NOT NULL CHECK (score BETWEEN 0 AND 1),
+    model_name    TEXT    NOT NULL,
+    overview_hash TEXT    NOT NULL,                 -- SHA-256 of the scored overview
+    scored_at     TEXT    NOT NULL                  -- ISO timestamp (UTC)
+);
+
 CREATE INDEX IF NOT EXISTS idx_movie_genres_genre ON movie_genres (genre_id);
 CREATE INDEX IF NOT EXISTS idx_snapshots_movie    ON movie_snapshots (movie_id);

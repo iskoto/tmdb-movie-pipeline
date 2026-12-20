@@ -1,10 +1,10 @@
-﻿certifi==2026.11.20
-charset-normalizer==3.5.3
-idna==3.22
-numpy==2.4.6
-pandas==3.1.2
-python-dateutil==4.0.0
-python-dotenv==1.2.4
+﻿# Runtime dependencies (direct only, pinned). Dev tools are in requirements-dev.txt.
+
+# CPU-only PyTorch: ~10x smaller than the default CUDA build; no GPU is needed.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 requests==2.34.2
-tzdata==2026.6
-urllib3==2.8.1
+python-dotenv==1.2.4
+pandas==3.1.2
+torch==2.16.0+cpu
+transformers==5.27.1

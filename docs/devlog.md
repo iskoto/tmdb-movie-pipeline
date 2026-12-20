@@ -125,3 +125,51 @@ A running record of what was built, why each decision was made, and what went wr
 - **`executemany` with named parameters (`:movie_id`):** one prepared statement for all rows, and parameter binding instead of string formatting, which rules out SQL injection.
 - **`to_records()` converts pandas missing values to `None`:** `sqlite3` stores `None` as NULL, but it does not understand pandas' `NaN`/`NA` or NumPy number types. Casting to `object` first turns them into plain Python values.
 - **In-memory database (`:memory:`) for tests:** every test gets a fresh, isolated database, and the suite runs in about a second.
+
+---
+
+## Step 5 – NLP enrichment: emotion of movie overviews (2026-12-21)
+
+### What I did
+- Installed CPU-only PyTorch and HuggingFace `transformers`.
+- Compared two pre-trained models on 12 real overviews (`scripts/compare_models.py`) before choosing one.
+- Added the `movie_emotions` table and `src/enrich.py`, which scores each overview once per model.
+- Added 5 tests with a fake classifier (21 tests in total, all passing).
+- Real run: 100 overviews scored in about 21 seconds on a laptop CPU; a second run skipped the model and took 1 second.
+
+### Model comparison
+| Movie | Genres | SST-2 (pos/neg) | Emotion (7 classes) |
+|---|---|---|---|
+| The Dark Knight | Action, Thriller, Crime | POSITIVE 0.99 | fear 0.98 |
+| The Godfather | Drama, Crime | POSITIVE 0.99 | anger 0.92 |
+| Fight Club | Drama, Thriller | POSITIVE 0.90 | fear 0.61 |
+| Titanic | Drama, Romance | POSITIVE 1.00 | sadness 0.45 |
+| LOTR: The Return of the King | Adventure, Fantasy, Action | POSITIVE 1.00 | disgust 0.85 |
+
+- **My hypothesis was wrong.** I expected the review-trained SST-2 model to call dark plots NEGATIVE. Instead it labelled 11 of 12 overviews POSITIVE at ~99% confidence. A model that is confidently uninformative is worse than one that admits doubt.
+- **Cause: domain shift.** SST-2 was trained on movie *reviews*, where wording expresses the reviewer's opinion. Overviews describe *events*, which is a different kind of text.
+- **Chosen model: `j-hartmann/emotion-english-distilroberta-base`.** Its labels vary and mostly match intuition, and its confidence drops on ambiguous texts. It is not perfect (e.g. "disgust" for The Return of the King).
+
+### Validation against genres
+Genres are independent of the model, so they make a rough sanity check:
+
+| Genre | Movies | Classified *fear* | Classified *joy* |
+|---|---|---|---|
+| Horror | 8 | 75% | 0% |
+| Adventure | 40 | 48% | 8% |
+| Comedy | 27 | 19% | 4% |
+| Drama | 22 | 14% | 0% |
+
+Horror is clearly the most "fearful" genre, as expected. Only 3 of 100 overviews are *joy*, including only 4% of comedies: plot summaries focus on conflict, so the model sees threat and struggle even in comedies. This is a known limitation, documented rather than hidden.
+
+### Decisions
+- **Pre-trained model, no fine-tuning:** the goal is the data-engineering around a model, not training one. There are no labelled overview emotions to train on anyway.
+- **Store only the top emotion and its score:** enough for distribution and genre reports, and keeps the table simple. The full 7-score distribution can be added later if needed.
+- **Score once per (overview, model):** the result row stores a SHA-256 hash of the overview and the model name. A movie is rescored only if its overview changed or the model changed. Inference is the slowest part of the pipeline, so this matters for a daily job.
+- **Lazy model loading:** the model is loaded only if there is something to score, and `transformers` is imported inside the loader function. Most daily runs will only see a few new movies.
+- **Classifier injected as a parameter:** `enrich()` receives a function that returns a classifier. Tests pass a fake one, so they run in seconds without downloading 330 MB. The same idea as dependency injection in C#.
+- **CPU-only PyTorch:** about 10x smaller than the default CUDA build; GitHub Actions runners have no GPU.
+- **`truncation=True`:** inputs longer than the model's 512-token limit are cut instead of crashing. Current overviews are far below that limit.
+
+### Problems and solutions
+- **`pip freeze` produced the wrong `requirements.txt`:** it lists every transitive package, Windows-only extras, and dev tools like pytest. It also cannot express where the CPU build of torch comes from. Rewrote it by hand with only the direct dependencies, pinned, plus `--extra-index-url` for the CPU torch wheels. Verified with `pip install --dry-run`.

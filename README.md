@@ -2,7 +2,7 @@
 
 A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans and stores it in SQLite, and enriches movie overviews with a pre-trained NLP model.
 
-> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON), **Transform** (cleaning rules) and **Load** (idempotent UPSERT into SQLite), with unit tests.
+> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON), **Transform** (cleaning rules), **Load** (idempotent UPSERT into SQLite) and **NLP enrichment** (emotion classification), with unit tests.
 
 ## Planned architecture
 
@@ -19,12 +19,14 @@ A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans 
 ```
 movies (movie_id PK) ──< movie_genres >── genres (genre_id PK)
    │
-   └──< movie_snapshots (snapshot_date, movie_id) PK
+   ├──< movie_snapshots (snapshot_date, movie_id) PK
+   └─── movie_emotions  (movie_id) PK
 ```
 
 - **movies** – stable attributes: title, overview, release date, language
 - **genres** / **movie_genres** – many-to-many relation between movies and genres
 - **movie_snapshots** – one row per movie per day: popularity rank, popularity, votes. Keeps history for trend analysis.
+- **movie_emotions** – dominant emotion of each overview from the NLP model, with confidence score, model name and overview hash.
 
 Full definition: [`sql/schema.sql`](sql/schema.sql)
 
@@ -82,6 +84,21 @@ This transforms the latest raw files and writes them to `data/movies.db`.
 - **Atomic:** the whole load runs in one transaction. On any error, nothing is written.
 - **History-preserving:** each day adds new rows to `movie_snapshots`; `first_seen_date` / `last_seen_date` track when a movie was in the popular list.
 - **Constraint-checked:** foreign keys and CHECK constraints reject invalid data even if the Python cleaning misses it.
+
+### NLP enrichment
+
+```bash
+python src/enrich.py
+```
+
+Classifies the dominant emotion of each movie overview with the pre-trained
+[`j-hartmann/emotion-english-distilroberta-base`](https://huggingface.co/j-hartmann/emotion-english-distilroberta-base)
+model (anger, disgust, fear, joy, neutral, sadness, surprise) and stores it in `movie_emotions`.
+The model (~330 MB) is downloaded on first use.
+
+- Each overview is scored **once per model**: results are keyed by a SHA-256 hash of the overview text and the model name, so unchanged movies are skipped and the model is not even loaded when there is nothing to score.
+- **Why emotion instead of positive/negative sentiment:** a positive/negative model trained on movie *reviews* (SST-2) labelled 11 of 12 test overviews POSITIVE at ~99% confidence, including *The Dark Knight* and *The Godfather*. Plot summaries are a different kind of text from reviews. The emotion model gave far more informative labels (see [devlog](docs/devlog.md), Step 5).
+- **Sanity check:** 75% of Horror overviews are classified as *fear*, versus 19% for Comedy and 14% for Drama.
 
 ## Tests
 
