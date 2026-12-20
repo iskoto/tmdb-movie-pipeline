@@ -80,3 +80,26 @@ A running record of what was built, why each decision was made, and what went wr
 - **Dates as ISO-8601 `TEXT`:** SQLite has no native date type; ISO strings sort correctly and work with SQLite's date functions.
 - **`popularity_rank`** is derived from the order of the API response, so the extract must preserve that order.
 - **Indexes** on `movie_genres(genre_id)` and `movie_snapshots(movie_id)` for the "by genre" and "history of one movie" queries. The primary keys already cover the other directions.
+
+---
+
+## Step 3b – Transform and first unit tests (2026-12-21)
+
+### What I did
+- Wrote `src/transform.py`: reads the latest raw files, applies the cleaning rules, and returns one DataFrame per table.
+- Added 9 unit tests in `tests/test_transform.py` (all passing).
+- Split dependencies: `requirements.txt` (runtime) and `requirements-dev.txt` (adds pytest).
+- Result on real data: 100 movies, 19 genres, 269 movie–genre links, 100 snapshots.
+
+### Decisions
+- **Pure functions (`clean_movies`, `build_tables`) separated from file I/O:** they take data in and return data out, so tests can feed them small hand-made records without touching the API or disk.
+- **Rank assigned before deduplication:** if the API ever returns a movie twice, the copy with the better rank is kept.
+- **Strip whitespace before checking for empty strings:** `"   "` is as missing as `""`.
+- **Invalid dates become missing (`errors="coerce"`) instead of crashing:** one bad date should not stop the whole daily run. Data quality checks will report these later.
+- **Unknown genre ids are filtered with a warning:** the foreign key in `movie_genres` would reject them anyway; filtering first gives a clear log message instead of a database error.
+- **Snapshot date comes from the extract time (UTC), not from "today":** reprocessing an old raw file gives the correct historical date. This is why the first snapshot is dated 2026-12-20: the extract ran at 22:51 UTC, which was already 01:51 on the 21st in Turkey.
+- **Test helper `make_movie(id, **overrides)`:** each test builds a valid record and changes only the field it is about, which keeps the tests short and readable.
+- **Separate dev requirements:** the GitHub Actions job that runs the pipeline does not need pytest.
+
+### Problems and solutions
+- **PowerShell quoting broke an inline `python -c` test:** SQL with quotes and `NULL` inside a PowerShell string was parsed by PowerShell itself. Moved the test code into a file instead of fighting the quoting.

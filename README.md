@@ -2,7 +2,7 @@
 
 A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans and stores it in SQLite, and enriches movie overviews with a pre-trained NLP model.
 
-> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page popular movies + genre list, with retries, saved as raw JSON).
+> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON) and **Transform** (cleaning rules + unit tests).
 
 ## Planned architecture
 
@@ -54,12 +54,36 @@ python src/extract.py
 This fetches 5 pages (100) of popular movies and the genre list, and writes them to
 `data/raw/popular_movies_<timestamp>.json` and `data/raw/genres_<timestamp>.json`.
 
+```bash
+python src/transform.py
+```
+
+This cleans the latest raw files and splits them into the four tables of the data model.
+
+### Cleaning rules
+
+- Empty or whitespace-only strings → missing (NULL)
+- Invalid release dates → missing
+- `vote_count = 0` → `vote_average` is missing ("not rated" rather than "rated 0")
+- Duplicate movie ids → keep the best-ranked one
+- Movies without an id or title → dropped
+- Unknown genre ids → dropped with a warning
+- Unused fields (`adult`, `video`, image paths) → dropped
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
 ## Project structure
 
 ```
 src/        pipeline code
 sql/        database schema
 scripts/    one-off helper scripts (e.g. data exploration)
+tests/      unit tests (pytest)
 docs/       development log and technical notes
 data/raw/   raw API responses (git-ignored, created at runtime)
 ```
