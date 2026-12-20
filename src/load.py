@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from transform import build_tables, latest_raw_file, load_raw
+from transform import transform_latest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = PROJECT_ROOT / "data" / "movies.db"
@@ -99,9 +99,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-    movie_records, snapshot_date = load_raw(latest_raw_file("popular_movies"))
-    genre_records, _ = load_raw(latest_raw_file("genres"))
-    tables = build_tables(movie_records, genre_records, snapshot_date)
+    tables = transform_latest()
 
     conn = connect()
     try:

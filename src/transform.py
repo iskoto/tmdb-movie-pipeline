@@ -99,14 +99,23 @@ def build_tables(movie_records: list[dict], genre_records: list[dict],
     }
 
 
+def transform_files(movies_path: Path, genres_path: Path) -> dict[str, pd.DataFrame]:
+    """Read two raw files and turn them into one DataFrame per table."""
+    movie_records, snapshot_date = load_raw(movies_path)
+    genre_records, _ = load_raw(genres_path)
+    return build_tables(movie_records, genre_records, snapshot_date)
+
+
+def transform_latest() -> dict[str, pd.DataFrame]:
+    """Transform the most recent raw files."""
+    return transform_files(latest_raw_file("popular_movies"), latest_raw_file("genres"))
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-    movie_records, snapshot_date = load_raw(latest_raw_file("popular_movies"))
-    genre_records, _ = load_raw(latest_raw_file("genres"))
-
-    tables = build_tables(movie_records, genre_records, snapshot_date)
+    tables = transform_latest()
 
     for name, df in tables.items():
         logger.info("%s: %d rows", name, len(df))

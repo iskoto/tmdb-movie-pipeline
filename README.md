@@ -2,7 +2,7 @@
 
 A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans and stores it in SQLite, and enriches movie overviews with a pre-trained NLP model.
 
-> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON), **Transform** (cleaning rules), **Load** (idempotent UPSERT into SQLite) and **NLP enrichment** (emotion classification), with unit tests.
+> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON), **Transform** (cleaning rules), **data quality gate**, **Load** (idempotent UPSERT into SQLite) and **NLP enrichment** (emotion classification), runnable as one pipeline, with unit tests.
 
 ## Planned architecture
 
@@ -27,6 +27,7 @@ movies (movie_id PK) ──< movie_genres >── genres (genre_id PK)
 - **genres** / **movie_genres** – many-to-many relation between movies and genres
 - **movie_snapshots** – one row per movie per day: popularity rank, popularity, votes. Keeps history for trend analysis.
 - **movie_emotions** – dominant emotion of each overview from the NLP model, with confidence score, model name and overview hash.
+- **quality_checks** – result of every data quality check in every run (standalone, no relations).
 
 Full definition: [`sql/schema.sql`](sql/schema.sql)
 
@@ -48,6 +49,17 @@ Copy `.env.example` to `.env` and set `TMDB_API_TOKEN` to your TMDB **API Read A
 (from https://www.themoviedb.org/settings/api).
 
 ## Usage
+
+Run the whole pipeline (extract → transform → quality checks → load → NLP enrichment):
+
+```bash
+python src/pipeline.py
+```
+
+Logs go to the console and to `data/logs/pipeline.log`. The command exits with code 1 if any
+step fails or a blocking quality check fails; in that case nothing is loaded.
+
+Each step can also be run on its own:
 
 ```bash
 python src/extract.py
@@ -84,6 +96,15 @@ This transforms the latest raw files and writes them to `data/movies.db`.
 - **Atomic:** the whole load runs in one transaction. On any error, nothing is written.
 - **History-preserving:** each day adds new rows to `movie_snapshots`; `first_seen_date` / `last_seen_date` track when a movie was in the popular list.
 - **Constraint-checked:** foreign keys and CHECK constraints reject invalid data even if the Python cleaning misses it.
+
+### Data quality checks
+
+Before loading, 13 checks run on the transformed data ([`src/quality.py`](src/quality.py)):
+
+- **ERROR (blocks the load):** too few movies (a broken or partial extract), empty genre list, duplicate ids or snapshots, missing required fields, ratings outside 0–10, negative popularity or votes.
+- **WARNING (logged, run continues):** too many missing overviews, release dates or ratings, movies without genres, release dates more than a year ahead, invalid language codes.
+
+Every result, with the measured value and its threshold, is stored in the `quality_checks` table, so data quality can be tracked over time.
 
 ### NLP enrichment
 

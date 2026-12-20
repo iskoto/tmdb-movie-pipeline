@@ -51,5 +51,17 @@ CREATE TABLE IF NOT EXISTS movie_emotions (
     scored_at     TEXT    NOT NULL                  -- ISO timestamp (UTC)
 );
 
+-- Result of every data quality check in every pipeline run, kept as history.
+CREATE TABLE IF NOT EXISTS quality_checks (
+    run_at     TEXT    NOT NULL,                    -- ISO timestamp (UTC) of the run
+    check_name TEXT    NOT NULL,
+    severity   TEXT    NOT NULL CHECK (severity IN ('ERROR', 'WARNING')),
+    passed     INTEGER NOT NULL CHECK (passed IN (0, 1)),
+    observed   REAL    NOT NULL,                    -- measured value
+    threshold  REAL    NOT NULL,                    -- limit it was compared against
+    details    TEXT,
+    PRIMARY KEY (run_at, check_name)
+);
+
 CREATE INDEX IF NOT EXISTS idx_movie_genres_genre ON movie_genres (genre_id);
 CREATE INDEX IF NOT EXISTS idx_snapshots_movie    ON movie_snapshots (movie_id);
