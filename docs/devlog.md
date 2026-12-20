@@ -27,3 +27,27 @@ A running record of what was built, why each decision was made, and what went wr
 - `genre_ids` holds numeric IDs, not names. These need a lookup from the genres endpoint, which points to a separate `genres` table with a many-to-many relation.
 - The API reports `total_pages: 1001`, but TMDB only serves up to page 500. Pagination must respect this.
 - `overview` (the NLP input) may be empty for some movies. This is a first data quality check candidate.
+
+---
+
+## Step 2 – Robust extract: pagination, retries, raw storage (2026-12-21)
+
+### What I did
+- Fetch several pages of popular movies (5 pages = 100 movies per run) instead of one.
+- Added automatic retries with exponential backoff for transient failures.
+- Fetch the official genre list (`/genre/movie/list`) to map `genre_ids` to names later.
+- Save every raw API response to `data/raw/<name>_<UTC timestamp>.json` with metadata.
+- Replaced `print` with the `logging` module.
+
+### Decisions
+- **`requests.Session`:** reuses one TCP/TLS connection for all calls and sets the auth headers once.
+- **urllib3 `Retry` instead of a hand-written loop or the `tenacity` library:** it already ships with `requests`, is battle-tested, and handles backoff and `Retry-After` for us. It only retries on 429 (rate limit) and 5xx (server errors). A 401 or 404 will not fix itself, so retrying those would only hide the problem.
+- **Exponential backoff (1s, 2s, 4s, ...):** gives an overloaded server time to recover instead of hammering it.
+- **Page limit = `min(requested, total_pages, 500)`:** TMDB reports more than 500 pages but refuses to serve them.
+- **Keep the raw data (a "raw/bronze layer"):** if the transform logic has a bug, I can fix it and reprocess without calling the API again. It is also a record of exactly what the API returned on a given day.
+- **UTC timestamps in file names:** the pipeline will run on GitHub's servers, which use UTC. A single time zone avoids confusion and keeps file names sorted chronologically.
+- **`logging` instead of `print`:** timestamps and log levels for free, and the output can later go to a file or CI logs without code changes.
+
+### Observations for later steps
+- A run currently takes about one second, so 5 pages stays well within TMDB's rate limits.
+- Each daily run creates new raw files. A retention policy (or relying on CI's temporary disk) will be needed.
