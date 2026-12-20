@@ -252,3 +252,12 @@ Horror is clearly the most "fearful" genre, as expected. Only 3 of 100 overviews
   - a warning is logged if it does not start with `eyJ` (every JWT does). Only the length is logged, never the value;
   - a 401 response raises an error that says exactly what to check, instead of a generic HTTP error.
   The safety design worked as intended during the failure: the upload step was skipped, the log was still kept as an artifact, and no data was touched.
+
+### Verification on GitHub Actions
+- **Run #1** failed with 401 (see above). Upload skipped, log kept: the failure path worked.
+- **Run #2** succeeded from an empty database: 100 movies, 269 genre links, 100 emotions, 13/13 quality checks passed. The emotion distribution was identical to the local Windows run (fear 35, neutral 23, anger 15, ...), so results are reproducible across operating systems.
+- **Run #3** proved the "existing database" path, which run #2 could not test. Evidence from the downloaded `movies.db`, not just a green tick:
+  - `quality_checks` holds two runs (23:52 and 23:55 UTC), so run #3 continued the database from run #2 instead of starting empty;
+  - all 100 emotion rows still carry run #2's `scored_at`, so nothing was rescored and the model was never loaded (the pipeline step took 1 second);
+  - `movie_snapshots` stayed at 100 rows because both runs fell on the same UTC day (idempotent UPSERT).
+- Updated the actions to their current major versions (`checkout@v7`, `setup-python@v7`, `cache@v6`, `upload-artifact@v7`) after the runner warned that Node.js 20 actions are deprecated. Tests and pipeline both passed on the new versions.
