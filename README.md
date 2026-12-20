@@ -2,7 +2,7 @@
 
 A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans and stores it in SQLite, and enriches movie overviews with a pre-trained NLP model.
 
-> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (single page of popular movies).
+> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page popular movies + genre list, with retries, saved as raw JSON).
 
 ## Planned architecture
 
@@ -37,11 +37,15 @@ Copy `.env.example` to `.env` and set `TMDB_API_TOKEN` to your TMDB **API Read A
 python src/extract.py
 ```
 
+This fetches 5 pages (100) of popular movies and the genre list, and writes them to
+`data/raw/popular_movies_<timestamp>.json` and `data/raw/genres_<timestamp>.json`.
+
 ## Project structure
 
 ```
 src/        pipeline code
 docs/       development log and technical notes
+data/raw/   raw API responses (git-ignored, created at runtime)
 ```
 
 ## Documentation
