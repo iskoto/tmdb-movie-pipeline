@@ -101,5 +101,27 @@ A running record of what was built, why each decision was made, and what went wr
 - **Test helper `make_movie(id, **overrides)`:** each test builds a valid record and changes only the field it is about, which keeps the tests short and readable.
 - **Separate dev requirements:** the GitHub Actions job that runs the pipeline does not need pytest.
 
-### Problems and solutions
+### Problems and solutions (Step 3b)
 - **PowerShell quoting broke an inline `python -c` test:** SQL with quotes and `NULL` inside a PowerShell string was parsed by PowerShell itself. Moved the test code into a file instead of fighting the quoting.
+
+---
+
+## Step 4 – Load into SQLite (2026-12-21)
+
+### What I did
+- Wrote `src/load.py`: creates the schema if needed and writes the four tables to `data/movies.db`.
+- Added 7 load tests in `tests/test_load.py` (16 tests in total, all passing).
+- Moved the shared `make_movie` test helper into `tests/factories.py`.
+- Verified on real data: loading the same extract twice leaves the row counts unchanged
+  (100 movies, 19 genres, 269 links, 100 snapshots).
+
+### Decisions
+- **UPSERT (`INSERT ... ON CONFLICT DO UPDATE`) instead of delete-and-reload:** existing rows are updated in place, so history in other tables is never touched and re-runs are safe.
+- **`first_seen_date = MIN(old, new)`, `last_seen_date = MAX(old, new)`:** the seen-dates only ever widen. Reprocessing an older raw file (backfill) cannot move `last_seen_date` backwards.
+- **Movie genres are replaced, not merged:** if TMDB re-tags a movie, the old link would otherwise stay forever. The delete and insert happen in the same transaction, so readers never see a movie without genres.
+- **Snapshot UPSERT on `(snapshot_date, movie_id)`:** a second run on the same day overwrites that day's values instead of failing or duplicating.
+- **One transaction for the whole load (`with conn:`):** if anything fails, everything is rolled back. A half-loaded day (movies without snapshots) is impossible. A test forces a CHECK violation in the last table and proves the first tables are rolled back too.
+- **Load order genres → movies → movie_genres → snapshots:** parents before children so foreign keys are always satisfied.
+- **`executemany` with named parameters (`:movie_id`):** one prepared statement for all rows, and parameter binding instead of string formatting, which rules out SQL injection.
+- **`to_records()` converts pandas missing values to `None`:** `sqlite3` stores `None` as NULL, but it does not understand pandas' `NaN`/`NA` or NumPy number types. Casting to `object` first turns them into plain Python values.
+- **In-memory database (`:memory:`) for tests:** every test gets a fresh, isolated database, and the suite runs in about a second.
