@@ -173,3 +173,45 @@ Horror is clearly the most "fearful" genre, as expected. Only 3 of 100 overviews
 
 ### Problems and solutions
 - **`pip freeze` produced the wrong `requirements.txt`:** it lists every transitive package, Windows-only extras, and dev tools like pytest. It also cannot express where the CPU build of torch comes from. Rewrote it by hand with only the direct dependencies, pinned, plus `--extra-index-url` for the CPU torch wheels. Verified with `pip install --dry-run`.
+
+---
+
+## Step 6 – Data quality checks and a single pipeline entry point (2026-12-21)
+
+### What I did
+- Added `src/quality.py` with 13 checks: 7 blocking (ERROR) and 6 reporting (WARNING).
+- Added the `quality_checks` table. Every check result of every run is stored.
+- Added `src/pipeline.py`: one command runs extract → transform → quality checks → load → enrichment, with logs to the console and to `data/logs/pipeline.log`.
+- Refactored each step to expose a callable function (`run_extract`, `transform_files`) next to its own `main()`.
+- Added 8 quality tests (29 tests in total, all passing).
+- Verified both paths on real data: a normal run (13 checks passed, exit code 0) and a forced failure (threshold of 1000 movies) that stopped before loading and exited with code 1.
+
+### Checks
+| Severity | Check | Rule |
+|---|---|---|
+| ERROR | movie_count | at least half the expected movies (50) |
+| ERROR | genre_count | genre list not empty |
+| ERROR | duplicate_movie_ids, duplicate_snapshots | none |
+| ERROR | missing_required_fields | movie_id, title, popularity, vote_count present |
+| ERROR | vote_average_out_of_range | within 0–10 |
+| ERROR | negative_popularity_or_votes | none |
+| WARNING | missing_overview_pct | ≤ 10% |
+| WARNING | missing_release_date_pct | ≤ 10% |
+| WARNING | unrated_pct | ≤ 20% |
+| WARNING | movies_without_genres_pct | ≤ 10% |
+| WARNING | release_date_far_future | none more than 365 days ahead |
+| WARNING | invalid_language_code | all 2-letter ISO 639-1 |
+
+### Decisions
+- **Check before loading ("quality gate"):** bad data is stopped before it reaches the database, instead of being cleaned up afterwards.
+- **Two severities:** ERROR means the data would corrupt the database or the reports, so the run stops. WARNING means the data is usable but unusual, so it is recorded and the run continues. Treating everything as an error would make the daily job fail for harmless reasons.
+- **`movie_count` is the most important check:** an API outage or a changed response can return 0 or 20 movies without any HTTP error. Without this check, a "successful" run would quietly load almost nothing.
+- **Some checks overlap with database constraints on purpose:** a constraint only says "CHECK constraint failed"; a quality check names the problem, counts the rows, and is stored for history.
+- **Results stored with the measured value and threshold:** it is possible to see trends ("missing overviews rising from 2% to 9%") before a warning even fires.
+- **Results are saved before the gate decides:** a failed run still leaves a record of why it failed.
+- **Thresholds as named constants derived from the config:** `MIN_MOVIES` follows `PAGES_TO_FETCH`, so fetching more pages updates the check automatically.
+- **Non-zero exit code on failure:** the scheduler (GitHub Actions) sees the run as failed and notifies the owner. A pipeline that logs an error but exits 0 fails silently.
+- **Two log handlers:** the console for CI logs, and a file for local history.
+
+### Problems and solutions
+- **My first failure test proved less than it seemed.** I compared the snapshot row count before and after a blocked run: 100 and 100. But that run fell on the same UTC day as the previous successful run, and a successful load would also have left 100 rows because of the UPSERT. The real evidence came from the log: the blocked run has no `load` or `enrich` lines after the quality check. Lesson: check that a test could actually fail before trusting that it passed.

@@ -96,18 +96,24 @@ def save_raw(name: str, records: list[dict], extracted_at: datetime) -> Path:
     return path
 
 
-def main() -> None:
-    logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-
+def run_extract() -> dict[str, Path]:
+    """Fetch movies and genres, save them as raw files and return the file paths."""
     extracted_at = datetime.now(timezone.utc)
     session = create_session(get_api_token())
 
     movies = fetch_popular_movies(session, PAGES_TO_FETCH)
     genres = fetch_genres(session)
 
-    save_raw("popular_movies", movies, extracted_at)
-    save_raw("genres", genres, extracted_at)
+    return {
+        "movies": save_raw("popular_movies", movies, extracted_at),
+        "genres": save_raw("genres", genres, extracted_at),
+    }
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO,
+                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    run_extract()
 
 
 if __name__ == "__main__":
