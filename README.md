@@ -2,7 +2,7 @@
 
 A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans and stores it in SQLite, and enriches movie overviews with a pre-trained NLP model.
 
-> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON) and **Transform** (cleaning rules + unit tests).
+> **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON), **Transform** (cleaning rules) and **Load** (idempotent UPSERT into SQLite), with unit tests.
 
 ## Planned architecture
 
@@ -69,6 +69,19 @@ This cleans the latest raw files and splits them into the four tables of the dat
 - Movies without an id or title → dropped
 - Unknown genre ids → dropped with a warning
 - Unused fields (`adult`, `video`, image paths) → dropped
+
+```bash
+python src/load.py
+```
+
+This transforms the latest raw files and writes them to `data/movies.db`.
+
+### Loading guarantees
+
+- **Idempotent:** re-running on the same data changes nothing; a same-day re-run overwrites that day's snapshot.
+- **Atomic:** the whole load runs in one transaction. On any error, nothing is written.
+- **History-preserving:** each day adds new rows to `movie_snapshots`; `first_seen_date` / `last_seen_date` track when a movie was in the popular list.
+- **Constraint-checked:** foreign keys and CHECK constraints reject invalid data even if the Python cleaning misses it.
 
 ## Tests
 
