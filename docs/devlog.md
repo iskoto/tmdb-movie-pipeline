@@ -301,4 +301,4 @@ Horror is clearly the most "fearful" genre, as expected. Only 3 of 100 overviews
 
 - Rewrote the README for a first-time reader: a short pitch, links to the live report, the database and the write-up, highlights, Mermaid architecture and data-model diagrams, a table of key decisions, findings, limitations and next steps.
 - Wrote [`docs/technical-writeup.md`](technical-writeup.md), a narrative summary of this log: goals, design decisions, the model experiment, running unattended, problems and lessons.
-- Added a transparent "How this was built" note to the README, consistent with the `Co-Authored-By` trailers in the commit history.
+- Added a short "How this was built" note to the README.

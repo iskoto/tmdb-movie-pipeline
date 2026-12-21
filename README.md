@@ -171,9 +171,9 @@ Python 3.11 · requests · pandas · SQLite · HuggingFace transformers · PyTor
 
 ## How this was built
 
-Built as a learning project with an AI pair programmer (Claude), in a "teacher mode" workflow:
-each step was explained, discussed and documented before moving on. The commits carry a
-`Co-Authored-By` trailer, and the reasoning behind every decision is in the [development log](docs/devlog.md).
+Built with an AI coding assistant (Claude) as a structured learning project: each step was
+discussed and documented before moving on. The reasoning behind every decision is in the
+[development log](docs/devlog.md).
 
 ## Attribution
 
