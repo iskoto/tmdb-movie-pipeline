@@ -7,6 +7,8 @@ A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans 
 
 > **Status:** 🚧 Work in progress. Currently implemented: **Extract** (multi-page, retries, raw JSON), **Transform** (cleaning rules), **data quality gate**, **Load** (idempotent UPSERT into SQLite), **NLP enrichment** (emotion classification) and **daily scheduling** on GitHub Actions, with unit tests and CI.
 
+📊 **[Latest daily report](reports/latest.md)**: today's top movies, rank changes, genres, overview emotions and data quality, updated automatically every day.
+
 ## Planned architecture
 
 1. **Extract** – fetch popular movies (titles, overviews, ratings, genres) from the TMDB API
@@ -24,7 +26,10 @@ A daily ETL pipeline that extracts popular movie data from the TMDB API, cleans 
 1. Download `movies.db` from the [`data` release](https://github.com/iskoto/tmdb-movie-pipeline/releases/tag/data)
 2. Run `python src/pipeline.py` with `TMDB_API_TOKEN` from repository secrets
 3. Upload the updated `movies.db` back to the release (only if the run succeeded)
-4. Keep the run's log as an artifact for 30 days
+4. Build `reports/latest.md` and commit it if it changed
+5. Keep the run's log as an artifact for 30 days
+
+> The workflow commits the report to `main` every day, so run `git pull` before pushing local changes.
 
 The latest database can be downloaded from the `data` release and opened with any SQLite client.
 
@@ -122,6 +127,17 @@ Before loading, 13 checks run on the transformed data ([`src/quality.py`](src/qu
 
 Every result, with the measured value and its threshold, is stored in the `quality_checks` table, so data quality can be tracked over time.
 
+### Daily report
+
+```bash
+python src/report.py
+```
+
+Runs the SQL queries in [`sql/reports/`](sql/reports) and writes [`reports/latest.md`](reports/latest.md):
+dataset overview, top 10 movies, biggest rank changes and new entries over the last 7 days,
+genre breakdown, overview emotion by genre, and data quality failures over the last 30 days.
+Each query lives in its own `.sql` file, so it can also be run directly in any SQLite client.
+
 ### NLP enrichment
 
 ```bash
@@ -148,7 +164,8 @@ pytest
 
 ```
 src/        pipeline code
-sql/        database schema
+sql/        database schema and report queries (sql/reports/)
+reports/    daily Markdown report (generated)
 scripts/    one-off helper scripts (e.g. data exploration)
 tests/      unit tests (pytest)
 docs/       development log and technical notes

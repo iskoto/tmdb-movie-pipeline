@@ -67,6 +67,24 @@ jobs:
         # Only reached when the pipeline succeeded, so a failed run never overwrites good data.
         run: gh release upload "$DB_RELEASE_TAG" "$DB_PATH" --clobber
 
+      # Reporting runs after the database is safely uploaded: a reporting bug
+      # can fail this job, but it can never lose the day's data.
+      - name: Build the daily report
+        run: python src/report.py
+
+      - name: Commit the report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/latest.md
+          if git diff --cached --quiet; then
+            echo "Report unchanged, nothing to commit."
+          else
+            git commit -m "Update daily report ($(date -u +%F))"
+            git pull --rebase origin main     # in case code was pushed during the run
+            git push origin HEAD:main
+          fi
+
       - name: Keep the log of this run
         if: always()                  # also, and especially, when the run failed
         uses: actions/upload-artifact@v7

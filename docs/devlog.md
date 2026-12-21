@@ -261,3 +261,28 @@ Horror is clearly the most "fearful" genre, as expected. Only 3 of 100 overviews
   - all 100 emotion rows still carry run #2's `scored_at`, so nothing was rescored and the model was never loaded (the pipeline step took 1 second);
   - `movie_snapshots` stayed at 100 rows because both runs fell on the same UTC day (idempotent UPSERT).
 - Updated the actions to their current major versions (`checkout@v7`, `setup-python@v7`, `cache@v6`, `upload-artifact@v7`) after the runner warned that Node.js 20 actions are deprecated. Tests and pipeline both passed on the new versions.
+
+---
+
+## Step 8 – SQL report layer (2026-12-21)
+
+### What I did
+- Wrote 7 report queries in `sql/reports/`: dataset overview, top 10, rank movers, new entries, genres, emotion by genre, and data quality over 30 days.
+- Added `src/report.py`, which runs the queries and writes `reports/latest.md`.
+- Added two workflow steps: build the report after the database upload, and commit it when it changed.
+- Added 6 report tests (38 tests in total, all passing).
+- Rendered the report from the database produced on GitHub Actions to check the output.
+
+### Decisions
+- **Reporting is a separate step, not part of `pipeline.py`.** If reporting ran inside the pipeline, a bug in a report query would make the pipeline exit with code 1, the upload step would be skipped, and that day's snapshot would be lost even though the data was fine. The report only reads the database, so it runs after the upload.
+- **One `.sql` file per query instead of SQL strings in Python:** queries can be read, reviewed and run in any SQLite client (DB Browser, DBeaver) without touching Python. Python only binds the parameters and formats the output.
+- **Dates computed once and passed as parameters (`:report_date`, `:compare_date`):** every query in a report describes the same day, and tests can pass fixed dates.
+- **Comparison date = earliest snapshot within the last 7 days.** While history is short, the trend section compares with whatever is available. Older days are ignored, so a long gap in the data does not produce a misleading "weekly" change.
+- **A clear message instead of an empty table** when there is only one day of data. A blank "rank changes" table could look like a bug.
+- **Report as Markdown committed to the repo:** GitHub renders it, so the results are visible without downloading anything. A daily commit also keeps the repository active, which keeps GitHub from disabling the schedule after 60 days without activity.
+- **The bot commits only if the report changed** (`git diff --cached --quiet`), and pulls with `--rebase` before pushing in case code was pushed during the run.
+- **Own Markdown table renderer instead of `DataFrame.to_markdown()`:** pandas needs the extra `tabulate` package for that. Ten lines of code avoid a dependency, and the renderer escapes `|` in titles, which would otherwise break the table.
+
+### First findings
+- Horror is the most "fearful" genre (75%), Romance leans to sadness (40%), Crime to anger and disgust (29% each), and Mystery to disgust (50%). The model separates genres in ways that make sense, which supports the choice made in Step 5.
+- Science Fiction has the best average rank (40) among large genres: the popular list is driven by franchise releases.
