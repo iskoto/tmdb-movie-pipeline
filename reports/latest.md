@@ -16,22 +16,33 @@ Most popular movies on TMDB, with the dominant emotion of their overview.
 
 | rank | title | year | rating | votes | overview emotion | genres |
 |---|---|---|---|---|---|---|
-| 1 | Avengers: Doomsday | 2026 | 6.67 | 845 | fear | Adventure, Action, Science Fiction |
+| 1 | Avengers: Doomsday | 2026 | 6.65 | 937 | fear | Adventure, Action, Science Fiction |
 | 2 | Recep Ivedik 8 - Part 1: On Tab | 2026 | 5.05 | 21 | sadness | Comedy |
-| 3 | Dune: Part Three | 2026 | 7.4 | 447 | fear | Drama, Science Fiction |
-| 4 | Spider-Man: Brand New Day | 2026 | 8.41 | 7747 | fear | Adventure, Action, Science Fiction |
-| 5 | Proxies | 2026 | 7.88 | 267 | disgust | Thriller, Crime, Mystery |
-| 6 | The Odyssey | 2026 | 8.04 | 6194 | fear | Adventure, Fantasy, Action |
-| 7 | The Hunger Games: Sunrise on the Reaping | 2026 | 7.6 | 778 | joy | Adventure, Action, Science Fiction |
-| 8 | Ray Gunn | 2026 | 7.89 | 142 | anger | Animation, Crime, Science Fiction, Mystery |
-| 9 | Dune: Part Two | 2024 | 8.14 | 9370 | fear | Adventure, Science Fiction |
-| 10 | Clayface | 2026 | 7.73 | 1192 | sadness | Horror, Thriller, Science Fiction |
+| 3 | Dune: Part Three | 2026 | 7.43 | 487 | fear | Drama, Science Fiction |
+| 4 | Spider-Man: Brand New Day | 2026 | 8.41 | 7763 | fear | Adventure, Action, Science Fiction |
+| 5 | Proxies | 2026 | 7.9 | 278 | disgust | Thriller, Crime, Mystery |
+| 6 | The Odyssey | 2026 | 8.04 | 6211 | fear | Adventure, Fantasy, Action |
+| 7 | The Hunger Games: Sunrise on the Reaping | 2026 | 7.6 | 779 | joy | Adventure, Action, Science Fiction |
+| 8 | Ray Gunn | 2026 | 7.87 | 177 | anger | Animation, Crime, Science Fiction, Mystery |
+| 9 | Dune: Part Two | 2024 | 8.1 | 9376 | fear | Adventure, Science Fiction |
+| 10 | Clayface | 2026 | 7.74 | 1210 | sadness | Horror, Thriller, Science Fiction |
 
 ## Biggest rank changes since 2026-12-20
 
 Positive change means the movie climbed.
 
-_No rank changes._
+| title | rank before | rank now | change |
+|---|---|---|---|
+| The Cat in the Hat | 80 | 33 | 47 |
+| Jumanji: Open World | 60 | 50 | 10 |
+| The End of Oak Street | 96 | 89 | 7 |
+| Ebenezer | 48 | 43 | 5 |
+| Resident Evil | 26 | 22 | 4 |
+| Harry Potter and the Philosopher's Stone | 43 | 46 | -3 |
+| The Matrix | 44 | 47 | -3 |
+| Street Fighter | 45 | 48 | -3 |
+| Heart of the Beast | 46 | 49 | -3 |
+| Spirited Away | 49 | 52 | -3 |
 
 ## New in the list since 2026-12-20
 
@@ -45,16 +56,16 @@ How each genre is represented in today's popular list.
 
 | genre | movies | avg rank | avg rating |
 |---|---|---|---|
-| Action | 41 | 48 | 7.4 |
-| Adventure | 40 | 46 | 7.75 |
-| Science Fiction | 33 | 40 | 7.61 |
-| Comedy | 27 | 60 | 7.14 |
-| Thriller | 25 | 58 | 7.57 |
-| Drama | 22 | 51 | 7.49 |
-| Fantasy | 19 | 56 | 7.47 |
-| Crime | 14 | 45 | 7.49 |
-| Animation | 11 | 59 | 7.82 |
-| Family | 10 | 61 | 7.22 |
+| Action | 41 | 49 | 7.42 |
+| Adventure | 40 | 45 | 7.76 |
+| Science Fiction | 33 | 41 | 7.61 |
+| Comedy | 27 | 59 | 7.15 |
+| Thriller | 25 | 59 | 7.59 |
+| Drama | 22 | 52 | 7.54 |
+| Fantasy | 19 | 53 | 7.48 |
+| Crime | 14 | 46 | 7.49 |
+| Animation | 11 | 56 | 7.81 |
+| Family | 10 | 58 | 7.21 |
 
 ## Overview emotion by genre
 
