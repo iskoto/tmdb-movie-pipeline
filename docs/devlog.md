@@ -294,3 +294,11 @@ Horror is clearly the most "fearful" genre, as expected. Only 3 of 100 overviews
 - Pipeline run #4 ran just after midnight UTC, so the database now has two snapshot days (2026-12-20 and 2026-12-21) and the bot committed the first `reports/latest.md`.
 - The trend sections said "No rank changes" and "No new movies". Instead of assuming that was right, I compared the two days in the database: all 100 movies appear on both days with **identical** rank, popularity and vote count. The two extracts were only 12 minutes apart and TMDB had not refreshed its popularity scores in between, so the empty sections are correct. The query logic itself is covered by a test with deliberately reordered ranks.
 - **Possible follow-up:** a WARNING check that flags a snapshot identical to the previous one. It would detect a stale data source, for example if TMDB stopped updating its popularity scores.
+
+---
+
+## Step 9 – Final documentation (2026-12-21)
+
+- Rewrote the README for a first-time reader: a short pitch, links to the live report, the database and the write-up, highlights, Mermaid architecture and data-model diagrams, a table of key decisions, findings, limitations and next steps.
+- Wrote [`docs/technical-writeup.md`](technical-writeup.md), a narrative summary of this log: goals, design decisions, the model experiment, running unattended, problems and lessons.
+- Added a transparent "How this was built" note to the README, consistent with the `Co-Authored-By` trailers in the commit history.
