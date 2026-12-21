@@ -58,6 +58,17 @@ def test_format_cell():
     assert format_cell(75.0) == "75"
     assert format_cell(6.665) == "6.67"
     assert format_cell("A | B") == "A \\| B"
+    assert format_cell("Spider-Man: Brand New Day") == "Spider-Man: Brand New Day"
+
+
+def test_untrusted_titles_cannot_inject_markdown_or_html():
+    # Titles come from a third-party API and end up in a published report.
+    assert format_cell("[Free prize](https://evil.example)") == \
+        "\\[Free prize\\]\\(https://evil.example\\)"
+    assert format_cell("<img src=x onerror=alert(1)>") == \
+        "&lt;img src=x onerror=alert\\(1\\)&gt;"
+    assert format_cell("Line one\nLine two") == "Line one Line two"
+    assert format_cell("**bold** _it_ `code`") == "\\*\\*bold\\*\\* \\_it\\_ \\`code\\`"
 
 
 def test_markdown_table_shape():

@@ -286,3 +286,6 @@ Horror is clearly the most "fearful" genre, as expected. Only 3 of 100 overviews
 ### First findings
 - Horror is the most "fearful" genre (75%), Romance leans to sadness (40%), Crime to anger and disgust (29% each), and Mystery to disgust (50%). The model separates genres in ways that make sense, which supports the choice made in Step 5.
 - Science Fiction has the best average rank (40) among large genres: the popular list is driven by franchise releases.
+
+### Problems and solutions
+- **Movie titles were written into the report almost unescaped.** An automated security review flagged that only `|` was escaped. Titles come from a third-party API and end up in a published Markdown file, so a title such as `[Free prize](https://evil.example)` or `<img ...>` would have become a real link or HTML in the report, and a newline would have broken the table. GitHub strips scripts from Markdown, so the realistic risk was fake links and a defaced report rather than code execution, but untrusted input should never be trusted by the output layer. Fix: `escape_markdown()` replaces newlines, backslash-escapes Markdown control characters and HTML-escapes `<`, `>` and `&`. A test feeds it link, HTML, newline and formatting payloads. This is the same principle as the parameterised SQL in the load step: data must never be interpreted as markup or code.

@@ -2,7 +2,9 @@
 to reports/latest.md. Runs separately from the pipeline: it only reads the database,
 so a reporting bug can never stop the day's data from being saved."""
 
+import html
 import logging
+import re
 import sqlite3
 from pathlib import Path
 
@@ -32,13 +34,23 @@ def run_query(conn: sqlite3.Connection, name: str,
     return columns, cursor.fetchall()
 
 
+def escape_markdown(text: str) -> str:
+    """Make third-party text (e.g. movie titles from TMDB) safe inside a Markdown table.
+
+    Without this, a title containing '[text](url)', '<tag>', '|' or a newline could add
+    links, HTML or extra table cells to the published report."""
+    text = re.sub(r"[\r\n]+", " ", text)                    # a newline would end the row
+    text = re.sub(r"([\\`*_\[\]()#!|~])", r"\\\1", text)    # Markdown control characters
+    return html.escape(text, quote=False)                   # < > & -> HTML entities
+
+
 def format_cell(value) -> str:
     """Render one value for a Markdown table."""
     if value is None:
         return "–"
     if isinstance(value, float):
         return f"{value:.2f}".rstrip("0").rstrip(".")   # 75.0 -> 75, 6.665 -> 6.67
-    return str(value).replace("|", "\\|")                # a '|' would break the table
+    return escape_markdown(str(value))
 
 
 def markdown_table(columns: list[str], rows: list[tuple]) -> str:
