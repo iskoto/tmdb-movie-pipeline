@@ -1,6 +1,6 @@
 # TMDB Movie Pipeline – Daily Report
 
-Popular movies on **2026-12-24** (UTC). Generated automatically by the daily pipeline; do not edit by hand.
+Popular movies on **2026-12-25** (UTC). Generated automatically by the daily pipeline; do not edit by hand.
 
 ## Dataset
 
@@ -8,7 +8,7 @@ What the database holds so far.
 
 | days tracked | first day | latest day | distinct movies seen | overviews scored |
 |---|---|---|---|---|
-| 5 | 2026-12-20 | 2026-12-24 | 116 | 116 |
+| 6 | 2026-12-20 | 2026-12-25 | 119 | 119 |
 
 ## Top 10 today
 
@@ -16,16 +16,16 @@ Most popular movies on TMDB, with the dominant emotion of their overview.
 
 | rank | title | year | rating | votes | overview emotion | genres |
 |---|---|---|---|---|---|---|
-| 1 | Avengers: Doomsday | 2026 | 6.62 | 1248 | fear | Adventure, Action, Science Fiction |
-| 2 | Dune: Part Three | 2026 | 7.5 | 693 | fear | Drama, Action, Science Fiction |
-| 3 | Spider-Man: Brand New Day | 2026 | 8.4 | 7846 | fear | Adventure, Action, Science Fiction |
-| 4 | Proxies | 2026 | 7.84 | 348 | disgust | Thriller, Crime, Mystery |
-| 5 | Ray Gunn | 2026 | 7.87 | 306 | anger | Animation, Crime, Science Fiction, Mystery |
-| 6 | Recep Ivedik 8 - Part 1: On Tab | 2026 | 5.2 | 23 | sadness | Comedy |
-| 7 | The Odyssey | 2026 | 8.04 | 6282 | fear | Adventure, Fantasy, Action |
-| 8 | THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH | 2026 | 7.5 | 131 | fear | Drama, Comedy, Thriller |
-| 9 | Home Alone | 1990 | 7.49 | 13438 | anger | Comedy, Family |
-| 10 | Dune: Part Two | 2024 | 8.14 | 9431 | fear | Adventure, Science Fiction |
+| 1 | Avengers: Doomsday | 2026 | 6.61 | 1315 | fear | Adventure, Action, Science Fiction |
+| 2 | Dune: Part Three | 2026 | 7.4 | 736 | fear | Drama, Action, Science Fiction |
+| 3 | Spider-Man: Brand New Day | 2026 | 8.4 | 7869 | fear | Adventure, Action, Science Fiction |
+| 4 | Ray Gunn | 2026 | 7.87 | 340 | anger | Animation, Crime, Science Fiction, Mystery |
+| 5 | Proxies | 2026 | 7.81 | 362 | disgust | Thriller, Crime, Mystery |
+| 6 | THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH | 2026 | 7.41 | 190 | fear | Drama, Comedy, Crime |
+| 7 | Recep Ivedik 8 - Part 1: On Tab | 2026 | 5.2 | 23 | sadness | Comedy |
+| 8 | The Odyssey | 2026 | 8.05 | 6305 | fear | Adventure, Fantasy, Action |
+| 9 | King | 2026 | 6.95 | 10 | fear | Action, Thriller |
+| 10 | Revenge | 2026 | 4 | 3 | anger | Comedy, Thriller, Crime |
 
 ## Biggest rank changes since 2026-12-20
 
@@ -33,16 +33,16 @@ Positive change means the movie climbed.
 
 | title | rank before | rank now | change |
 |---|---|---|---|
-| The Cat in the Hat | 80 | 18 | 62 |
-| Prasert | 41 | 98 | -57 |
-| How to Rob a Bank | 42 | 89 | -47 |
-| Recep Ivedik 8 - Part 2: The Mole | 78 | 40 | 38 |
-| Operation Kabul | 34 | 68 | -34 |
-| Jumanji: Open World | 60 | 27 | 33 |
-| Street Fighter | 45 | 73 | -28 |
-| Batman: Knightfall Part 2: Knightquest | 19 | 43 | -24 |
-| The Only Living Pickpocket in New York | 32 | 55 | -23 |
-| The Man with the Bag | 33 | 52 | -19 |
+| Operation Kabul | 34 | 97 | -63 |
+| The Cat in the Hat | 80 | 20 | 60 |
+| Prasert | 41 | 84 | -43 |
+| Jumanji: Open World | 60 | 21 | 39 |
+| The Only Living Pickpocket in New York | 32 | 70 | -38 |
+| Recep Ivedik 8 - Part 2: The Mole | 78 | 45 | 33 |
+| Street Fighter | 45 | 78 | -33 |
+| Godzilla Minus Zero | 68 | 98 | -30 |
+| Paper Tiger | 24 | 53 | -29 |
+| Batman: Knightfall Part 2: Knightquest | 19 | 47 | -28 |
 
 ## New in the list since 2026-12-20
 
@@ -50,16 +50,16 @@ Movies that entered the popular list in this period.
 
 | rank | title | release date |
 |---|---|---|
-| 8 | THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH | 2026-11-24 |
-| 38 | Club Kid | 2026-11-04 |
-| 47 | The Good, the Bad and the Ugly | 1966-12-23 |
-| 75 | Werwulf | 2026-12-24 |
-| 81 | The Angry Birds Movie 3 | 2026-12-23 |
-| 84 | Unforgiven | 1992-08-07 |
-| 90 | Spider-Man | 2002-05-01 |
-| 91 | Love Actually | 2003-09-07 |
-| 93 | The Polar Express | 2004-11-10 |
-| 94 | Star Wars | 1977-05-25 |
+| 6 | THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH | 2026-11-24 |
+| 9 | King | 2026-12-23 |
+| 10 | Revenge | 2026-12-23 |
+| 39 | Club Kid | 2026-11-04 |
+| 50 | The Good, the Bad and the Ugly | 1966-12-23 |
+| 56 | The Angry Birds Movie 3 | 2026-12-23 |
+| 59 | Werwulf | 2026-12-24 |
+| 63 | The Legend of Zelda | 2027-04-28 |
+| 83 | Love Actually | 2003-09-07 |
+| 88 | Coyote vs. Acme | 2026-08-20 |
 
 ## Genres
 
@@ -67,16 +67,16 @@ How each genre is represented in today's popular list.
 
 | genre | movies | avg rank | avg rating |
 |---|---|---|---|
-| Action | 42 | 52 | 7.47 |
-| Adventure | 42 | 47 | 7.76 |
-| Science Fiction | 35 | 43 | 7.59 |
-| Comedy | 26 | 55 | 7.06 |
-| Drama | 24 | 55 | 7.55 |
-| Fantasy | 20 | 56 | 7.48 |
-| Thriller | 20 | 52 | 7.59 |
-| Animation | 13 | 62 | 7.65 |
-| Family | 13 | 64 | 7.24 |
-| Crime | 12 | 48 | 7.43 |
+| Action | 42 | 52 | 7.48 |
+| Adventure | 40 | 45 | 7.81 |
+| Science Fiction | 33 | 41 | 7.63 |
+| Comedy | 28 | 54 | 6.97 |
+| Drama | 24 | 59 | 7.55 |
+| Fantasy | 20 | 55 | 7.5 |
+| Thriller | 20 | 51 | 7.45 |
+| Crime | 13 | 43 | 7.22 |
+| Family | 13 | 63 | 7.3 |
+| Animation | 12 | 59 | 7.79 |
 
 ## Overview emotion by genre
 
@@ -85,18 +85,18 @@ Share of each emotion predicted by the NLP model, per genre (genres with at leas
 | genre | movies | fear % | anger % | sadness % | disgust % | joy % | surprise % | neutral % |
 |---|---|---|---|---|---|---|---|---|
 | Horror | 6 | 50 | 0 | 17 | 33 | 0 | 0 | 0 |
-| Adventure | 42 | 45 | 12 | 7 | 5 | 12 | 0 | 19 |
-| Fantasy | 20 | 45 | 5 | 5 | 5 | 10 | 0 | 30 |
-| Science Fiction | 35 | 43 | 6 | 14 | 3 | 9 | 0 | 26 |
-| Thriller | 20 | 40 | 15 | 10 | 15 | 0 | 0 | 20 |
-| Animation | 13 | 38 | 31 | 0 | 0 | 15 | 0 | 15 |
-| Family | 13 | 38 | 23 | 8 | 0 | 15 | 0 | 15 |
-| Action | 42 | 33 | 14 | 12 | 10 | 7 | 0 | 24 |
-| Mystery | 6 | 33 | 17 | 0 | 50 | 0 | 0 | 0 |
-| Comedy | 26 | 27 | 12 | 15 | 12 | 8 | 4 | 23 |
+| Adventure | 40 | 45 | 13 | 8 | 5 | 13 | 0 | 18 |
+| Science Fiction | 33 | 42 | 6 | 15 | 3 | 9 | 0 | 24 |
+| Fantasy | 20 | 40 | 5 | 10 | 5 | 10 | 0 | 30 |
+| Action | 42 | 36 | 14 | 12 | 12 | 7 | 0 | 19 |
+| Thriller | 20 | 35 | 20 | 10 | 20 | 0 | 0 | 15 |
+| Animation | 12 | 33 | 33 | 0 | 0 | 17 | 0 | 17 |
+| Family | 13 | 31 | 23 | 15 | 0 | 15 | 0 | 15 |
+| Comedy | 28 | 25 | 14 | 18 | 11 | 7 | 4 | 21 |
+| Crime | 13 | 23 | 38 | 0 | 23 | 0 | 0 | 15 |
 | Drama | 24 | 21 | 25 | 13 | 8 | 0 | 8 | 25 |
+| Mystery | 5 | 20 | 20 | 0 | 60 | 0 | 0 | 0 |
 | Romance | 5 | 20 | 0 | 40 | 20 | 0 | 0 | 20 |
-| Crime | 12 | 17 | 33 | 0 | 25 | 0 | 0 | 25 |
 
 ## Data quality (last 30 days)
 
