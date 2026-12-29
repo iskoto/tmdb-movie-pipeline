@@ -1,6 +1,6 @@
 # TMDB Movie Pipeline – Daily Report
 
-Popular movies on **2026-12-28** (UTC). Generated automatically by the daily pipeline; do not edit by hand.
+Popular movies on **2026-12-29** (UTC). Generated automatically by the daily pipeline; do not edit by hand.
 
 ## Dataset
 
@@ -8,7 +8,7 @@ What the database holds so far.
 
 | days tracked | first day | latest day | distinct movies seen | overviews scored |
 |---|---|---|---|---|
-| 9 | 2026-12-20 | 2026-12-28 | 129 | 129 |
+| 10 | 2026-12-20 | 2026-12-29 | 130 | 130 |
 
 ## Top 10 today
 
@@ -16,50 +16,50 @@ Most popular movies on TMDB, with the dominant emotion of their overview.
 
 | rank | title | year | rating | votes | overview emotion | genres |
 |---|---|---|---|---|---|---|
-| 1 | Avengers: Doomsday | 2026 | 6.56 | 1530 | fear | Adventure, Action, Science Fiction |
-| 2 | Dune: Part Three | 2026 | 7.42 | 890 | fear | Drama, Action, Science Fiction |
-| 3 | Revenge | 2026 | 4.58 | 13 | anger | Comedy, Thriller, Crime |
-| 4 | Spider-Man: Brand New Day | 2026 | 8.4 | 7942 | fear | Adventure, Action, Science Fiction |
-| 5 | THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH | 2026 | 7.36 | 414 | fear | Comedy, Crime |
-| 6 | King | 2026 | 5.9 | 19 | anger | Action, Thriller |
-| 7 | Home Alone | 1990 | 7.49 | 13520 | anger | Comedy, Family |
-| 8 | Ray Gunn | 2026 | 7.88 | 474 | anger | Animation, Crime, Science Fiction, Mystery |
-| 9 | The Odyssey | 2026 | 8 | 6402 | fear | Adventure, Fantasy, Action |
-| 10 | Jumanji: Open World | 2026 | 6.9 | 91 | neutral | Adventure, Fantasy, Action, Comedy |
+| 1 | Avengers: Doomsday | 2026 | 6.52 | 1604 | fear | Adventure, Action, Science Fiction |
+| 2 | Revenge | 2026 | 5 | 15 | anger | Comedy, Thriller, Crime |
+| 3 | Dune: Part Three | 2026 | 7.41 | 955 | fear | Drama, Action, Science Fiction |
+| 4 | Spider-Man: Brand New Day | 2026 | 8.39 | 7963 | fear | Adventure, Action, Science Fiction |
+| 5 | THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH | 2026 | 7.33 | 477 | fear | Comedy, Crime |
+| 6 | The Hunger Games: Sunrise on the Reaping | 2026 | 7.6 | 885 | anger | Adventure, Action, Science Fiction |
+| 7 | Ghost Soldier | 2026 | 7.69 | 188 | anger | Action, Thriller |
+| 8 | King | 2026 | 5.97 | 20 | anger | Action, Thriller |
+| 9 | Jumanji: Open World | 2026 | 6.81 | 114 | neutral | Adventure, Fantasy, Action, Comedy |
+| 10 | Home Alone | 1990 | 7.49 | 13539 | anger | Comedy, Family |
 
-## Biggest rank changes since 2026-12-21
+## Biggest rank changes since 2026-12-22
 
 Positive change means the movie climbed.
 
 | title | rank before | rank now | change |
 |---|---|---|---|
 | Paper Tiger | 25 | 98 | -73 |
-| Prasert | 42 | 96 | -54 |
-| Bad Day | 11 | 59 | -48 |
-| Die Hard | 91 | 50 | 41 |
-| Jumanji: Open World | 50 | 10 | 40 |
-| Recep Ivedik 8 - Part 2: The Mole | 79 | 40 | 39 |
-| Disclosure Day | 95 | 61 | 34 |
-| Ghost Soldier | 40 | 11 | 29 |
-| Home Alone 2: Lost in New York | 54 | 25 | 29 |
-| Godzilla Minus Zero | 70 | 99 | -29 |
+| Bad Day | 15 | 77 | -62 |
+| Recep Ivedik 8 - Part 2: The Mole | 71 | 29 | 42 |
+| Recep Ivedik 8 \| Part 1: On Tab | 3 | 40 | -37 |
+| Ghost Soldier | 42 | 7 | 35 |
+| Prasert | 61 | 96 | -35 |
+| Jumanji: Open World | 38 | 9 | 29 |
+| Disclosure Day | 90 | 61 | 29 |
+| Ebenezer | 39 | 11 | 28 |
+| Harry Potter and the Philosopher's Stone | 43 | 15 | 28 |
 
-## New in the list since 2026-12-21
+## New in the list since 2026-12-22
 
 Movies that entered the popular list in this period.
 
 | rank | title | release date |
 |---|---|---|
-| 3 | Revenge | 2026-12-23 |
+| 2 | Revenge | 2026-12-23 |
 | 5 | THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH | 2026-11-24 |
-| 6 | King | 2026-12-23 |
-| 19 | Werwulf | 2026-12-24 |
+| 8 | King | 2026-12-23 |
+| 18 | Digger | 2026-09-28 |
 | 28 | Aakasamlo Oka Tara | 2026-11-20 |
-| 42 | Mission: Cross 2 | 2026-12-25 |
-| 44 | Club Kid | 2026-11-04 |
-| 58 | The Angry Birds Movie 3 | 2026-12-23 |
-| 60 | Love Actually | 2003-09-07 |
-| 67 | Digger | 2026-09-28 |
+| 46 | Club Kid | 2026-11-04 |
+| 48 | Mission: Cross 2 | 2026-12-25 |
+| 51 | Fight Club | 1999-10-15 |
+| 52 | The Godfather | 1972-03-14 |
+| 59 | The Angry Birds Movie 3 | 2026-12-23 |
 
 ## Genres
 
@@ -67,16 +67,16 @@ How each genre is represented in today's popular list.
 
 | genre | movies | avg rank | avg rating |
 |---|---|---|---|
-| Adventure | 38 | 46 | 7.78 |
-| Action | 36 | 49 | 7.51 |
-| Science Fiction | 33 | 45 | 7.64 |
-| Comedy | 29 | 52 | 6.98 |
-| Drama | 21 | 57 | 7.72 |
-| Thriller | 19 | 48 | 7.33 |
-| Fantasy | 18 | 50 | 7.57 |
-| Family | 13 | 53 | 7.4 |
-| Animation | 12 | 63 | 7.82 |
-| Crime | 11 | 44 | 7.23 |
+| Adventure | 39 | 47 | 7.8 |
+| Action | 37 | 51 | 7.54 |
+| Science Fiction | 33 | 46 | 7.64 |
+| Comedy | 30 | 53 | 7.01 |
+| Drama | 22 | 58 | 7.73 |
+| Thriller | 21 | 52 | 7.4 |
+| Fantasy | 18 | 52 | 7.65 |
+| Family | 12 | 54 | 7.44 |
+| Animation | 11 | 63 | 7.91 |
+| Crime | 11 | 45 | 7.26 |
 
 ## Overview emotion by genre
 
@@ -84,18 +84,18 @@ Share of each emotion predicted by the NLP model, per genre (genres with at leas
 
 | genre | movies | fear % | anger % | sadness % | disgust % | joy % | surprise % | neutral % |
 |---|---|---|---|---|---|---|---|---|
-| Adventure | 38 | 50 | 8 | 8 | 3 | 11 | 3 | 18 |
-| Fantasy | 18 | 50 | 6 | 6 | 0 | 6 | 0 | 33 |
-| Horror | 6 | 50 | 0 | 17 | 33 | 0 | 0 | 0 |
+| Horror | 5 | 60 | 0 | 20 | 20 | 0 | 0 | 0 |
+| Fantasy | 18 | 50 | 6 | 6 | 6 | 6 | 0 | 28 |
 | Mystery | 6 | 50 | 17 | 0 | 33 | 0 | 0 | 0 |
-| Science Fiction | 33 | 45 | 3 | 15 | 3 | 9 | 3 | 21 |
-| Action | 36 | 42 | 6 | 14 | 8 | 6 | 3 | 22 |
-| Animation | 12 | 42 | 17 | 0 | 0 | 17 | 8 | 17 |
-| Thriller | 19 | 42 | 16 | 11 | 16 | 0 | 0 | 16 |
-| Family | 13 | 38 | 23 | 8 | 0 | 15 | 0 | 15 |
-| Comedy | 29 | 28 | 14 | 10 | 10 | 7 | 7 | 24 |
+| Adventure | 39 | 49 | 10 | 8 | 5 | 8 | 3 | 18 |
+| Animation | 11 | 45 | 18 | 0 | 0 | 18 | 9 | 9 |
+| Science Fiction | 33 | 45 | 6 | 15 | 3 | 6 | 3 | 21 |
+| Family | 12 | 42 | 25 | 8 | 0 | 17 | 0 | 8 |
+| Action | 37 | 41 | 8 | 14 | 11 | 3 | 3 | 22 |
+| Thriller | 21 | 38 | 19 | 10 | 14 | 5 | 0 | 14 |
+| Comedy | 30 | 27 | 13 | 13 | 10 | 10 | 7 | 20 |
 | Crime | 11 | 27 | 36 | 0 | 18 | 0 | 0 | 18 |
-| Drama | 21 | 24 | 10 | 14 | 5 | 5 | 10 | 33 |
+| Drama | 22 | 23 | 14 | 14 | 5 | 9 | 9 | 27 |
 | Romance | 7 | 14 | 0 | 29 | 14 | 14 | 14 | 14 |
 
 ## Data quality (last 30 days)
